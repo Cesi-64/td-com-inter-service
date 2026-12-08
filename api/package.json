@@ -1,0 +1,27 @@
+{
+  "name": "cocktail-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "client": "tsx src/client.ts",
+    "dev:messages": "tsx watch src/server.ts --messages",
+    "rush": "tsx src/rush.ts",
+    "remplir": "tsx src/remplir.ts",
+    "test:postman": "npx newman run postman/INFAL73-REST.postman_collection.json"
+  },
+  "dependencies": {
+    "@confluentinc/kafka-javascript": "^1.0.0",
+    "amqplib": "^0.10.0",
+    "express": "^5.1.0",
+    "rxjs": "^7.8.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

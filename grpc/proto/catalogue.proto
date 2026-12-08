@@ -1,0 +1,18 @@
+syntax = "proto3";
+package cocktail.catalogue.v1;
+
+service Catalogue {
+  rpc GetCocktail (GetCocktailRequest) returns (Cocktail);            // unaire
+  rpc ListerCocktails (ListerRequest) returns (stream Cocktail);      // flux serveur
+}
+
+message GetCocktailRequest { int32 id = 1; }
+message ListerRequest { bool sans_alcool = 1; }
+
+message Cocktail {
+  int32 id = 1;
+  string nom = 2;
+  bool alcool = 3;
+  int32 prix_centimes = 4;
+  repeated string ingredients = 5;
+}

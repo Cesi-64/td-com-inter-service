@@ -1,0 +1,23 @@
+{
+  "name": "cocktail-messages",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "barman": "tsx barman.ts",
+    "stock": "tsx stock.ts",
+    "demandeur": "tsx demandeur.ts",
+    "abonne": "tsx abonne.ts",
+    "kafka": "tsx kafka-conso.ts",
+    "barman:differe": "tsx barman-differe.ts"
+  },
+  "dependencies": {
+    "@confluentinc/kafka-javascript": "^1.0.0",
+    "amqplib": "^0.10.0"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

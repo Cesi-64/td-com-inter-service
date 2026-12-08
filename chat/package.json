@@ -1,0 +1,22 @@
+{
+  "name": "cocktail-chat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serveur": "tsx serveur.ts",
+    "page": "npx http-server -p 8000 -c-1 .",
+    "serveur:redis": "tsx serveur-redis.ts"
+  },
+  "dependencies": {
+    "rxjs": "^7.8.0",
+    "ws": "^8.18.0",
+    "zod": "^4.0.0",
+    "redis": "^5.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

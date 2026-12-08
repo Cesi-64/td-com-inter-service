@@ -1,0 +1,20 @@
+syntax = "proto3";
+package cocktail.telemetrie.v1;
+
+service Telemetrie {
+  rpc Flux (stream Mesure) returns (stream Consigne);   // bidirectionnel
+}
+
+message Mesure {
+  string instance = 1;
+  int64 horodatage = 2;
+  double cpu = 3;
+  double latence_ms = 4;
+}
+
+message Consigne {
+  enum Type { TYPE_INCONNU = 0; ALERTE = 1; FREQUENCE = 2; }
+  Type type = 1;
+  string message = 2;
+  int32 periode_ms = 3;
+}

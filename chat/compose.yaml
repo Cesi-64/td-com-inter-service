@@ -1,0 +1,5 @@
+# Bonus de l'atelier WebSocket : Redis relaie les messages entre les instances du chat
+services:
+  redis:
+    image: redis:8-alpine
+    ports: ["6379:6379"]

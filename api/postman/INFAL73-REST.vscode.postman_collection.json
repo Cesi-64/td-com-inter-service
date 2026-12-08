@@ -1,0 +1,1075 @@
+{
+  "info": {
+    "name": "INFAL73 API Cocktail (VS Code)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1.1 - Liste paginée (page 1, taille 2)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"2 éléments\", () => pm.expect(pm.response.json()).to.have.length(2));",
+              "pm.test(\"X-Total-Count = 4\", () => pm.expect(pm.response.headers.get(\"X-Total-Count\")).to.eql(\"4\"));",
+              "pm.test(\"Link rel=next\", () => pm.expect(pm.response.headers.get(\"Link\")).to.include('rel=\"next\"'));",
+              "pm.test(\"v1 dépréciée : Deprecation et Sunset\", () => {",
+              "  pm.expect(pm.response.headers.has(\"Deprecation\")).to.be.true;",
+              "  pm.expect(pm.response.headers.has(\"Sunset\")).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails?page=1&taille=2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "taille",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.2 - Filtre sans alcool",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"aucun cocktail alcoolisé\", () => pm.response.json().forEach((c) => pm.expect(c.alcool).to.be.false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails?alcool=false",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails"
+          ],
+          "query": [
+            {
+              "key": "alcool",
+              "value": "false"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.3 - Un cocktail (200, prix en euros)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"prix en euros (v1)\", () => pm.expect(pm.response.json().prix).to.eql(8.5));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.4 - Cocktail inexistant (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails",
+            "999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.5 - Créer un cocktail (201 + Location)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"en-tête Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(/^\\/v1\\/cocktails\\/\\d+$/));",
+              "pm.collectionVariables.set(\"cocktailId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Pina Colada\",\n  \"alcool\": true,\n  \"prix\": 9.5,\n  \"ingredients\": [\n    \"rhum\",\n    \"ananas\",\n    \"coco\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.6 - Créer un cocktail invalide (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+              "",
+              "pm.test(\"erreurs par champ\", () => pm.expect(pm.response.json().erreurs.map((e) => e.champ)).to.include(\"nom\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"X\",\n  \"alcool\": \"oui\",\n  \"prix\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.7 - Remplacer le cocktail (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"prix modifié\", () => pm.expect(pm.response.json().prix).to.eql(10));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Pina Colada\",\n  \"alcool\": true,\n  \"prix\": 10,\n  \"ingredients\": [\n    \"rhum\",\n    \"ananas\",\n    \"coco\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails/{{cocktailId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails",
+            "{{cocktailId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.8 - Supprimer le cocktail (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails/{{cocktailId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails",
+            "{{cocktailId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1.9 - Supprimer à nouveau (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/cocktails/{{cocktailId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "cocktails",
+            "{{cocktailId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.1 - Créer une commande (201, HAL, ETag)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(/^\\/v1\\/commandes\\/\\d+$/));",
+              "pm.test(\"ETag \\\"1\\\"\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.eql('\"1\"'));",
+              "pm.test(\"application/hal+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/hal+json\"));",
+              "const liens = pm.response.json()._links;",
+              "pm.test(\"liens annuler et preparer\", () => pm.expect(liens).to.include.keys(\"self\", \"annuler\", \"preparer\"));",
+              "pm.collectionVariables.set(\"cmdId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": \"client-1\",\n  \"lignes\": [\n    {\n      \"cocktailId\": 1,\n      \"quantite\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.2 - Commande sans ligne (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+              "",
+              "pm.test(\"champ lignes\", () => pm.expect(pm.response.json().erreurs[0].champ).to.eql(\"lignes\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lignes\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.3 - JSON mal formé (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+              "",
+              "pm.test(\"type json-invalide\", () => pm.expect(pm.response.json().type).to.include(\"json-invalide\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"lignes\": [",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.4 - Cocktail inconnu dans la commande (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lignes\": [\n    {\n      \"cocktailId\": 999,\n      \"quantite\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.5 - Lire la commande (ETag)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"statut EN_ATTENTE\", () => pm.expect(pm.response.json().statut).to.eql(\"EN_ATTENTE\"));",
+              "pm.test(\"ETag présent\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.eql('\"1\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.6 - Préparer (If-Match \"1\")",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"ETag \\\"2\\\"\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.eql('\"2\"'));",
+              "const liens = pm.response.json()._links;",
+              "pm.test(\"seul le lien terminer reste\", () => {",
+              "  pm.expect(liens).to.have.property(\"terminer\");",
+              "  pm.expect(liens).to.not.have.any.keys(\"annuler\", \"preparer\", \"servir\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}/preparation",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}",
+            "preparation"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.7 - Annuler une commande en préparation (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+              "",
+              "pm.test(\"transition-interdite\", () => pm.expect(pm.response.json().type).to.include(\"transition-interdite\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}/annulation",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}",
+            "annulation"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.8 - Terminer avec une version périmée (412)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"412\", () => pm.response.to.have.status(412));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+              "",
+              "pm.test(\"version-perimee\", () => pm.expect(pm.response.json().type).to.include(\"version-perimee\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}/fin",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}",
+            "fin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.9 - Terminer (If-Match \"2\")",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"statut PRETE, lien servir\", () => {",
+              "  pm.expect(pm.response.json().statut).to.eql(\"PRETE\");",
+              "  pm.expect(pm.response.json()._links).to.have.property(\"servir\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "If-Match",
+            "value": "\"2\""
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}/fin",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}",
+            "fin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.10 - Servir",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"SERVIE : plus aucune action\", () =>",
+              "  pm.expect(Object.keys(pm.response.json()._links)).to.have.members([\"self\", \"evenements\"]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}/service",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}",
+            "service"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.11 - Action inconnue (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/{{cmdId}}/livraison",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "{{cmdId}}",
+            "livraison"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2.12 - Commande inexistante (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v1/commandes/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v1",
+            "commandes",
+            "999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3.1 - v2 : liste en flux NDJSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200 NDJSON\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/x-ndjson\");",
+              "});",
+              "const lignes = pm.response.text().trim().split(\"\\n\").map(JSON.parse);",
+              "pm.test(\"4 cocktails, prix en centimes avec devise\", () => {",
+              "  pm.expect(lignes).to.have.length.at.least(4);",
+              "  pm.expect(lignes[0].prix).to.have.keys(\"montant\", \"devise\");",
+              "});",
+              "pm.test(\"pas d'en-tête Deprecation en v2\", () => pm.expect(pm.response.headers.has(\"Deprecation\")).to.be.false);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/x-ndjson"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/v2/cocktails",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v2",
+            "cocktails"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3.2 - v2 : un cocktail (HAL)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"prix 850 EUR\", () => pm.expect(pm.response.json().prix).to.eql({ montant: 850, devise: \"EUR\" }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v2/cocktails/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v2",
+            "cocktails",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3.3 - Route inconnue (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              "pm.test(\"404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/v3/cocktails",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "v3",
+            "cocktails"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "cocktailId",
+      "value": ""
+    },
+    {
+      "key": "cmdId",
+      "value": ""
+    }
+  ]
+}

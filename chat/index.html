@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8"><title>Chat du bar</title>
+<input id="pseudo" value="alice"> <button id="go">Entrer</button>
+<ul id="fil"></ul><p id="statut"></p>
+<input id="texte" placeholder="Votre message" size="40">
+<script>
+let ws, essais = 0;
+const PORT = new URLSearchParams(location.search).get('port') ?? '8081';   // bonus Redis
+const envoyer = (o) => ws?.readyState === WebSocket.OPEN && ws.send(JSON.stringify(o));
+const ajouter = (t) => {                      // textContent : pas d'injection HTML
+  const li = document.createElement('li'); li.textContent = t; fil.append(li);
+};
+
+function connecter() {
+  ws = new WebSocket(`ws://localhost:${PORT}/chat?pseudo=${encodeURIComponent(pseudo.value)}`);
+  ws.onopen = () => {
+    essais = 0; statut.textContent = 'connecté';
+    envoyer({ type: 'rejoindre', salon: 'bar' });
+  };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'frappe') { statut.textContent = `${m.de} écrit…`; return; }
+    ajouter(m.type === 'message' ? `${m.de} : ${m.texte}` : `· ${m.texte}`);
+  };
+  ws.onclose = () => {                                    // reconnexion avec délai croissant
+    const delai = Math.min(1000 * 2 ** essais++, 30000);
+    statut.textContent = `déconnecté, nouvel essai dans ${delai / 1000} s`;
+    setTimeout(connecter, delai);
+  };
+}
+go.onclick = connecter;
+texte.oninput = () => envoyer({ type: 'frappe', salon: 'bar' });
+texte.onkeydown = (e) => {
+  if (e.key !== 'Enter' || !texte.value) return;
+  envoyer({ type: 'message', salon: 'bar', texte: texte.value }); texte.value = '';
+};
+</script>
